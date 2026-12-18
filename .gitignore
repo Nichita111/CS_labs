@@ -5,3 +5,7 @@ __pycache__/
 # Course material, not published
 *.pdf
 lab2/data/
+
+# Created by the lab 5 PKI program: private keys are never published
+lab5/pki/data*/
+lab5/pki/documents/*.sig

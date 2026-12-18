@@ -1,0 +1,9 @@
+6
+alice
+documents/contract-modified.txt
+documents/contract.txt.sig
+6
+bob
+documents/contract.txt
+
+0

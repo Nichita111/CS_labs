@@ -8,3 +8,4 @@
 | 2 | Cryptanalysis of monoalphabetic ciphers (variant 19) | [report](lab2/REPORT.md) |
 | 3 | Polyalphabetic ciphers: Playfair | [report](lab3/REPORT.md) |
 | 4 | Block ciphers: DES (task 2.8) | [report](lab4/REPORT.md) |
+| 5 | Public-key cryptography (RSA, ElGamal, Diffie-Hellman) and PKI with OpenSSL | [report](lab5/REPORT.md) |
