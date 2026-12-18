@@ -1,8 +1,0 @@
-6
-alice
-documents/contract.txt
-
-5
-alice
-documents/contract.txt
-0

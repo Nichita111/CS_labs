@@ -1,4 +1,0 @@
-2
-alice
-lab5-ca-pass
-0

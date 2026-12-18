@@ -1,22 +1,15 @@
-# Lab 5 · Public-Key Cryptography and PKI
+# Lab 5 · Public-Key Cryptography
 
 **Nichita Rusnac, FAF-242** · UTM, FCIM · Cryptography and Security · 27 November 2026
 
-This lab has two parts, from the two requirement files:
+**Task:** using the message m = `Rusnac Nichita` and 2048-bit numbers:
+- task 2.1: RSA keys, encryption and decryption
+- task 2.2: ElGamal keys, encryption and decryption, with the p and g given in the lab
+- task 3: a Diffie-Hellman key exchange between Alice and Bob for an AES-256 key
 
-1. **Public-key cryptography** (`public_key/`):
-   - task 2.1: RSA
-   - task 2.2: ElGamal
-   - task 3: a Diffie-Hellman key exchange for AES-256
+The lab came with two alternative requirement files; I did this one (*Criptografia cu chei publice*). The program is in Python 3.13 and uses only the standard library.
 
-   All three use the message m = `Rusnac Nichita` and 2048-bit numbers.
-2. **PKI and digital signatures** (`pki/`): an internal certificate authority built with OpenSSL.
-   - It issues and revokes user certificates.
-   - Users sign files, and anyone can verify the signatures.
-
-Both programs are in Python 3.13 and use only the standard library. Part 2 calls the `openssl` command, version 3 or newer.
-
-## Part 1. RSA, ElGamal and Diffie-Hellman
+## 1. How I worked
 
 The lab suggests Wolfram Alpha or Mathematica. I did the same arithmetic in Python, as in Lab 2:
 - Python integers have no size limit.
@@ -24,7 +17,7 @@ The lab suggests Wolfram Alpha or Mathematica. I did the same arithmetic in Pyth
 
 The program prints the equivalent Wolfram command next to every step, so each one can be repeated on the website.
 
-The screen shows the first and last 16 digits of each number. Every value is saved in full to `public_key/results/rsa.txt`, `elgamal.txt` and `diffie_hellman.txt`, from the same runs as the screenshots.
+The screen shows the first and last 16 digits of each number. Every value is saved in full to `results/rsa.txt`, `elgamal.txt` and `diffie_hellman.txt`, from the same runs as the screenshots.
 
 **The message as a number.** As the note in the lab asks, each ASCII character becomes two hex digits, and the hex string is read as one number:
 - `Rusnac Nichita` → `5275736E6163204E696368697461`
@@ -41,7 +34,7 @@ The screen shows the first and last 16 digits of each number. Every value is sav
 5. **Encryption:** c = mᵉ mod n.
 6. **Decryption:** m′ = cᵈ mod n, which turns back into `Rusnac Nichita`.
 
-![Figure 1. RSA](public_key/images/01_rsa.png)
+![Figure 1. RSA](images/01_rsa.png)
 
 *Figure 1. RSA with a 2048-bit n. All values are in `results/rsa.txt`.*
 
@@ -59,7 +52,7 @@ The steps:
    - s = c₁ˣ mod p, which equals yᵏ, the mask the sender used. The program checks this.
    - Then m′ = c₂·s⁻¹ mod p.
 
-![Figure 2. ElGamal](public_key/images/02_elgamal.png)
+![Figure 2. ElGamal](images/02_elgamal.png)
 
 *Figure 2. ElGamal on the lab's p and g. All values are in `results/elgamal.txt`.*
 
@@ -76,117 +69,40 @@ The steps:
    - Alice encrypts the message with AES-256-CBC (`openssl enc`) using her key.
    - Bob decrypts it with his key and reads `Rusnac Nichita`.
 
-![Figure 3. Diffie-Hellman](public_key/images/03_diffie_hellman.png)
+![Figure 3. Diffie-Hellman](images/03_diffie_hellman.png)
 
 *Figure 3. Both sides compute the same K and the same 256-bit key. All values are in `results/diffie_hellman.txt`.*
 
-![Figure 4. Invalid input](public_key/images/04_invalid_input.png)
+![Figure 4. Invalid input](images/04_invalid_input.png)
 
 *Figure 4. A wrong menu option is rejected. So are a message with `ț`, because the lab's encoding is ASCII, and an empty message.*
-
-## Part 2. PKI with OpenSSL
-
-The program `pki/main.py` keeps the CA in `pki/data/`:
-- `ca/`: the CA's key, certificate, database `index.txt` and revocation list `crl.pem`
-- `users/<name>/`: each user's key, request and certificate
-
-Every `openssl` command it runs is printed in grey, so the screenshots also document the commands. The CA passphrase reaches openssl through an environment variable, never on the command line, and it is never printed.
-
-| Requirement | How it is met |
-|---|---|
-| RSA keys | `openssl genpkey -algorithm RSA` for the CA and for every user |
-| CA key of 4096 bits | `rsa_keygen_bits:4096`; the key is also encrypted with AES-256 under a passphrase |
-| Self-signed CA certificate for 3650 days | `openssl req -x509 -days 3650`, with `CA:true` and `keyCertSign, cRLSign` |
-| User keys of at least 2048 bits, valid 365 days | `rsa_keygen_bits:2048`; `openssl ca -days 365`, with `CA:false` and `digitalSignature` |
-| Issue and revoke | `openssl ca` signs a request; `openssl ca -revoke` with a reason, then a new CRL (`-gencrl`) |
-| Sign and verify files | `openssl dgst -sha256 -sign` (RSA with SHA-256); verifying checks the certificate (`openssl verify -crl_check`) and then the signature (`dgst -verify`) |
-
-A signature counts as valid only if **both checks pass**:
-1. **The certificate:** issued by our CA, in date, and not on the CRL.
-2. **The signature:** it matches the file and the public key in that certificate.
-
-The PDF's title says DSA, but its requirements ask for RSA keys, so the signatures are RSA signatures. DSA would only change the key type.
-
-![Figure 5. Creating the CA](pki/images/01_create_ca.png)
-
-*Figure 5. The root CA: an RSA-4096 key encrypted with AES-256, and a self-signed certificate valid for 3650 days.*
-
-![Figure 6. Issuing a certificate](pki/images/02_issue_alice.png)
-
-*Figure 6. Alice gets an RSA-2048 key and a certificate signed by the CA, valid for 365 days.*
-
-![Figure 7. A second user and the list](pki/images/03_issue_bob.png)
-
-*Figure 7. Bob gets a certificate too. The list is read from the CA's database.*
-
-![Figure 8. Signing and verifying](pki/images/04_sign_verify.png)
-
-*Figure 8. Alice signs `documents/contract.txt`. The signature has 256 bytes, the size of her 2048-bit key, and it verifies.*
-
-![Figure 9. Tampering is detected](pki/images/05_tampered.png)
-
-*Figure 9. Two rejected cases:*
-- *The same signature on a copy of the contract where 500 MDL became 5000 MDL.*
-- *The same contract checked as if Bob had signed it.*
-
-![Figure 10. Revocation](pki/images/06_revoke.png)
-
-*Figure 10. Alice's key is reported compromised. Her certificate is revoked and the new CRL lists it.*
-
-![Figure 11. After revocation](pki/images/07_after_revocation.png)
-
-*Figure 11. After revocation:*
-- *Alice's old signature still matches mathematically, but it is no longer trusted, because her certificate is on the CRL.*
-- *Alice may no longer sign.*
-
-![Figure 12. Invalid input](pki/images/08_invalid_input.png)
-
-*Figure 12. The program rejects:*
-- *a wrong menu option*
-- *an invalid user name, and a name that was already used*
-- *an unknown user*
-- *a wrong revocation reason*
-- *a wrong CA passphrase*
 
 ## Tests
 
 ```
-public_key$ python3 -m unittest discover tests      Ran 30 tests ... OK
-pki$        python3 -m unittest discover tests      Ran 29 tests ... OK
+$ python3 -m unittest discover tests
+Ran 30 tests ... OK
 ```
 
-**Part 1** tests:
 - **Checks against known sources:**
   - p is RFC 7919's prime, and it is a safe prime.
   - Miller–Rabin rejects Carmichael numbers and accepts Mersenne primes.
   - My primes are confirmed by `openssl prime`.
 - **Small examples worked by hand:** RSA 61·53 and Diffie-Hellman with p = 23.
 - **Round trips** with 2048-bit keys, and the AES encryption with the right and with a wrong key.
-
-**Part 2** tests run the real `openssl` in a temporary folder:
-- the key sizes and validity periods
-- the CA and user extensions
-- that the CA key is encrypted
-- signing and verifying
-- a changed file and a wrong signer
-- that the CRL contains the revoked serial number
-- that a revoked user can't sign
-- a wrong passphrase
-- the whole menu, with simulated input
+- **The menu itself,** driven with simulated input.
 
 ## Conclusions
 
 - **The security comes from hard problems.** RSA's private key d is easy to compute from p and q, but finding p and q from a 2048-bit n is not feasible. ElGamal and Diffie-Hellman rely on discrete logarithms: A = gᵃ mod p is public, but a is not.
 - **Textbook RSA is deterministic.** The same m always gives the same c, so real systems add random padding (OAEP). ElGamal is randomized by k, and Figure 2's c₁ and c₂ change on every run.
-- **Diffie-Hellman agrees on a key but proves no identity.** Someone in the middle could run one exchange with Alice and another with Bob. Certificates from a PKI, as in part 2, solve this.
-- **A PKI is about trust, not only mathematics.** Figure 11 shows a signature that is mathematically correct but rejected, because the CA revoked the key. Without a trusted timestamp, nobody can tell whether a signature was made before the revocation, so all of them are distrusted.
+- **Diffie-Hellman agrees on a key but proves no identity.** Someone in the middle could run one exchange with Alice and another with Bob. Certificates or signatures (Lab 6) are needed to know who is on the other side.
 
 ## Source code
 
 GitHub: **https://github.com/Nichita111/CS_labs/tree/main/lab5**
 
 ```
-cd public_key && python3 main.py      # part 1
-cd pki && python3 main.py             # part 2 (needs OpenSSL 3+; set OPENSSL if it isn't on the PATH)
-python3 -m unittest discover tests    # in either folder
+python3 main.py
+python3 -m unittest discover tests -v
 ```

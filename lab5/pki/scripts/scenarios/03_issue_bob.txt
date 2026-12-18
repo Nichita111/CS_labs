@@ -1,5 +1,0 @@
-2
-bob
-lab5-ca-pass
-4
-0
